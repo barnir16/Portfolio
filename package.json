@@ -12,7 +12,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ci": "pnpm type-check && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm type-check && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "next": "16.4.6",

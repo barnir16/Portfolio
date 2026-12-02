@@ -1,4 +1,4 @@
-# Runs the same checks as `pnpm run ci` locally, on every pull request and
+# Runs the same checks as `pnpm check` locally, on every pull request and
 # every push to main, so a broken change can't be merged unnoticed.
 name: CI
 
@@ -29,7 +29,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # "pnpm run ci", not "pnpm ci": in pnpm, "ci" alone is a built-in
-      # install command and would skip our checks entirely.
       - name: Type-check, lint, format check, test
-        run: pnpm run ci
+        run: pnpm check
