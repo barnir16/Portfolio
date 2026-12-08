@@ -13,3 +13,14 @@ test("home page shows the About section with the real profile name", () => {
     screen.getByRole("heading", { level: 1, name: profile.name }),
   ).toBeInTheDocument();
 });
+
+test("home page shows the Projects section after About", () => {
+  render(<Home />);
+  const aboutHeading = screen.getByRole("heading", { level: 1 });
+  const projects = screen.getByRole("region", { name: "Projects" });
+  // compareDocumentPosition tells where one element sits relative to another.
+  expect(
+    aboutHeading.compareDocumentPosition(projects) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
