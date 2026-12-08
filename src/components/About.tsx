@@ -6,13 +6,17 @@ type AboutProps = {
 
 /** Shared look for the action links (CV, email, GitHub, LinkedIn). */
 const linkButton =
-  "inline-flex items-center rounded-full border px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600";
+  "inline-flex items-center rounded-full border px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** Filled style for the main action. */
-const primaryButton = `${linkButton} border-violet-600 bg-violet-600 text-white hover:bg-violet-700`;
+/**
+ * Filled style for the main action.
+ * Dark mode uses dark text, since the lighter dark-mode accent is too
+ * bright for white text to stay readable.
+ */
+const primaryButton = `${linkButton} border-accent bg-accent text-white hover:opacity-90 dark:text-zinc-950`;
 
 /** Outlined style for secondary actions. */
-const secondaryButton = `${linkButton} border-zinc-300 text-zinc-800 hover:border-violet-600 hover:text-violet-700 dark:border-zinc-700 dark:text-zinc-200 dark:hover:text-violet-400`;
+const secondaryButton = `${linkButton} border-zinc-300 text-zinc-800 hover:border-accent hover:text-accent dark:border-zinc-700 dark:text-zinc-200`;
 
 /**
  * About section - the first thing visitors see.
@@ -36,9 +40,7 @@ export function About({ profile }: AboutProps) {
       >
         {name}
       </h1>
-      <p className="mt-3 text-lg font-medium text-violet-600 dark:text-violet-400">
-        {title}
-      </p>
+      <p className="mt-3 text-lg font-medium text-accent">{title}</p>
 
       <div className="mt-8 space-y-4 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
         {bio.map((paragraph) => (
