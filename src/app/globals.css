@@ -1,13 +1,22 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ * Plain CSS variables that switch with light/dark mode. The @theme block
+ * below turns them into Tailwind classes (bg-background, text-accent...),
+ * so a brand color is changed in one place instead of in every component.
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Brand accent - Tailwind's violet-600, matches the CV's purple. */
+  --accent: oklch(54.1% 0.281 293.009);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -16,11 +25,16 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    /* Lighter violet-400 - violet-600 is too dark to read on black. */
+    --accent: oklch(70.2% 0.183 293.541);
   }
 }
 
+/*
+ * No font-family here on purpose: Tailwind's base styles already apply
+ * --font-sans (Geist, loaded in layout.tsx) to the whole page.
+ */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
