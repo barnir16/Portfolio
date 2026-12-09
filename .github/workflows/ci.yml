@@ -1,4 +1,4 @@
-# Runs the same checks as `pnpm check` locally, on every pull request and
+# Runs `pnpm check` plus a production build on every pull request and
 # every push to main, so a broken change can't be merged unnoticed.
 name: CI
 
@@ -31,3 +31,6 @@ jobs:
 
       - name: Type-check, lint, format check, test
         run: pnpm check
+
+      - name: Production build
+        run: pnpm build
