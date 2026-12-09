@@ -31,6 +31,16 @@
 }
 
 /*
+ * Smooth scrolling for nav links - only for people who haven't asked
+ * their system to reduce motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
  * No font-family here on purpose: Tailwind's base styles already apply
  * --font-sans (Geist, loaded in layout.tsx) to the whole page.
  */

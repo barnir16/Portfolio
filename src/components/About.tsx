@@ -1,22 +1,9 @@
+import { primaryButton, secondaryButton } from "@/components/buttonStyles";
 import type { Profile } from "@/content/profile";
 
 type AboutProps = {
   profile: Profile;
 };
-
-/** Shared look for the action links (CV, email, GitHub, LinkedIn). */
-const linkButton =
-  "inline-flex items-center rounded-full border px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-
-/**
- * Filled style for the main action.
- * Dark mode uses dark text, since the lighter dark-mode accent is too
- * bright for white text to stay readable.
- */
-const primaryButton = `${linkButton} border-accent bg-accent text-white hover:opacity-90 dark:text-zinc-950`;
-
-/** Outlined style for secondary actions. */
-const secondaryButton = `${linkButton} border-zinc-300 text-zinc-800 hover:border-accent hover:text-accent dark:border-zinc-700 dark:text-zinc-200`;
 
 /**
  * About section - the first thing visitors see.
