@@ -24,3 +24,13 @@ test("home page shows the Projects section after About", () => {
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });
+
+test("home page shows the Journey section after Projects", () => {
+  render(<Home />);
+  const projects = screen.getByRole("region", { name: "Projects" });
+  const journey = screen.getByRole("region", { name: "Journey" });
+  expect(
+    projects.compareDocumentPosition(journey) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});

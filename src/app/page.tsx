@@ -1,5 +1,7 @@
 import { About } from "@/components/About";
+import { Journey } from "@/components/Journey";
 import { Projects } from "@/components/Projects";
+import { journey } from "@/content/journey";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 
@@ -12,6 +14,7 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <About profile={profile} />
       <Projects projects={projects} />
+      <Journey entries={journey} />
     </main>
   );
 }
