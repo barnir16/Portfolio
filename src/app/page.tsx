@@ -10,6 +10,7 @@ import { journey } from "@/content/journey";
 import { navLinks } from "@/content/navigation";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
+import { copyrightYear } from "@/content/site";
 import { skills } from "@/content/skills";
 
 /**
@@ -31,8 +32,7 @@ export default function Home() {
           links={profile.links}
         />
       </main>
-      {/* The year is set when the site is built, on every deploy. */}
-      <Footer name={profile.name} year={new Date().getFullYear()} />
+      <Footer name={profile.name} year={copyrightYear} />
     </>
   );
 }
