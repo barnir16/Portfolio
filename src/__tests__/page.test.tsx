@@ -46,3 +46,10 @@ test("every nav link points to something that exists on the page", () => {
     ).not.toBeNull();
   }
 });
+
+test("offers the chat button", () => {
+  render(<Home />);
+  expect(
+    screen.getByRole("button", { name: "Ask about Bar" }),
+  ).toBeInTheDocument();
+});

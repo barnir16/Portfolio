@@ -1,4 +1,5 @@
 import { About } from "@/components/About";
+import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { Journey } from "@/components/Journey";
@@ -33,6 +34,7 @@ export default function Home() {
         />
       </main>
       <Footer name={profile.name} year={copyrightYear} />
+      <ChatLauncher />
     </>
   );
 }
