@@ -10,6 +10,10 @@ import { chatAssistantName } from "@/content/chat";
  * The panel is only created on the first open (so visitors who never chat
  * load nothing extra), then kept while closed, so the conversation
  * survives closing and reopening. Full-screen on phones, a panel on desktop.
+ *
+ * On desktop the panel is 32rem tall, but never taller than the window
+ * minus 8rem (room for the button below and a margin above). Without that
+ * cap, zooming in or a short window pushed the header off-screen.
  */
 export function ChatLauncher() {
   const [open, setOpen] = useState(false);
@@ -61,7 +65,7 @@ export function ChatLauncher() {
           role="dialog"
           aria-label={chatAssistantName}
           hidden={!open}
-          className="fixed inset-0 z-30 overflow-hidden bg-background sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[32rem] sm:w-96 sm:rounded-2xl sm:border sm:border-zinc-200 sm:shadow-xl dark:sm:border-zinc-800"
+          className="fixed inset-0 z-30 overflow-hidden bg-background sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(32rem,calc(100dvh-8rem))] sm:w-96 sm:rounded-2xl sm:border sm:border-zinc-200 sm:shadow-xl dark:sm:border-zinc-800"
         >
           <ChatPanel onClose={closeChat} isOpen={open} />
         </div>
