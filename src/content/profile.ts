@@ -18,6 +18,8 @@ export type Profile = {
   name: string;
   /** Short line shown under the name. */
   title: string;
+  /** Optional portrait. To swap it, use a new file name (images are cached by name). */
+  photo?: { src: string; alt: string };
   /** Bio paragraphs, rendered in order. */
   bio: string[];
   /** Optional light closing line. */
@@ -36,6 +38,7 @@ export type Profile = {
 export const profile: Profile = {
   name: "Bar Muller Nir",
   title: "Computer Science student",
+  photo: { src: "/profile/photo.png", alt: "Portrait of Bar Muller Nir" },
   bio: [
     "I'm a Computer Science student at Holon Institute of Technology (B.Sc., expected graduation September 2027).",
     "I bring seven years of embedded security operations at Meta (via Team3), growing from Security Officer and service representative to SOC Supervisor, leading shift teams responsible for multiple sites. Along the way I trained new staff and used data analysis that helped reduce alarm incidents by over 30% across tested sites.",
