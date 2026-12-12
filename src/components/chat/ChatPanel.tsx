@@ -1,7 +1,7 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { APICallError, DefaultChatTransport, type UIMessage } from "ai";
+import { APICallError, DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { primaryButton, secondaryButton } from "@/components/buttonStyles";
 import { ChatMessage } from "@/components/chat/ChatMessage";
@@ -12,6 +12,7 @@ import {
 } from "@/content/chat";
 import { parseChatError } from "@/lib/chat/errors";
 import { MAX_MESSAGE_CHARS, questionsLeft } from "@/lib/chat/limits";
+import { wasShortened, type ChatUIMessage } from "@/lib/chat/metadata";
 
 /**
  * Created once, outside the component, so it isn't rebuilt on every render.
@@ -36,7 +37,7 @@ type ChatPanelProps = {
 };
 
 /** Joins a message's text parts into one string. */
-function messageText(message: UIMessage): string {
+function messageText(message: ChatUIMessage): string {
   return message.parts
     .map((part) => (part.type === "text" ? part.text : ""))
     .join("");
@@ -71,9 +72,8 @@ function describeError(error: Error | undefined): string | null {
  * and a refresh starts over (which also resets the message limit).
  */
 export function ChatPanel({ onClose, isOpen = true }: ChatPanelProps) {
-  const { messages, sendMessage, status, error, stop, regenerate } = useChat({
-    transport,
-  });
+  const { messages, sendMessage, status, error, stop, regenerate } =
+    useChat<ChatUIMessage>({ transport });
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -183,6 +183,7 @@ export function ChatPanel({ onClose, isOpen = true }: ChatPanelProps) {
             key={message.id}
             role={message.role}
             text={messageText(message)}
+            shortened={wasShortened(message)}
           />
         ))}
 

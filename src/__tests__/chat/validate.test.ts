@@ -39,6 +39,17 @@ describe("accepts", () => {
     expect(result.ok).toBe(true);
   });
 
+  test("an assistant reply at exactly the reply limit", async () => {
+    const result = await validateChatMessages({
+      messages: [
+        message("user", "Hi"),
+        message("assistant", "a".repeat(MAX_REPLY_CHARS)),
+        message("user", "And?"),
+      ],
+    });
+    expect(result.ok).toBe(true);
+  });
+
   test("a message at exactly the character limit", async () => {
     const result = await validateChatMessages({
       messages: [message("user", "a".repeat(MAX_MESSAGE_CHARS))],

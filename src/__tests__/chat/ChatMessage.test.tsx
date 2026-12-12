@@ -50,3 +50,13 @@ test("labels who is speaking for screen readers", () => {
   render(<ChatMessage role="assistant" text="Hi" />);
   expect(screen.getByText("Assistant:")).toBeInTheDocument();
 });
+
+test("adds a separated note when a reply was shortened", () => {
+  render(<ChatMessage role="assistant" text="A long answer" shortened />);
+  expect(screen.getByText("- Answer shortened.")).toBeInTheDocument();
+});
+
+test("shows no note for a complete reply", () => {
+  render(<ChatMessage role="assistant" text="A complete answer" />);
+  expect(screen.queryByText("- Answer shortened.")).not.toBeInTheDocument();
+});

@@ -15,12 +15,18 @@ export const MAX_MESSAGE_CHARS = 1000;
  * Longest assistant message accepted back from the browser, in characters.
  * The browser sends the whole conversation each time, so without this cap
  * someone could stuff fake "assistant" messages to inflate token costs.
- * Generous on purpose: a full reply (MAX_OUTPUT_TOKENS) must always fit.
+ * Generous on purpose: a full reply (MAX_OUTPUT_TOKENS) must always fit,
+ * or the visitor's next question would be rejected.
  */
-export const MAX_REPLY_CHARS = 4000;
+export const MAX_REPLY_CHARS = 8000;
 
-/** Longest reply the model may write, in tokens - caps the cost per answer. */
-export const MAX_OUTPUT_TOKENS = 500;
+/**
+ * Longest reply the model may write, in tokens - caps the cost per answer.
+ * The model's internal "thinking" counts toward this too, and Hebrew uses
+ * more tokens per word than English, so this leaves generous headroom over
+ * the prompt's "under about 150 words" rule.
+ */
+export const MAX_OUTPUT_TOKENS = 1000;
 
 /**
  * How many more questions a visitor can ask, given the conversation so far.
