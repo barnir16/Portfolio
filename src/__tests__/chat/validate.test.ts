@@ -30,60 +30,44 @@ describe("accepts", () => {
     expect(result.ok).toBe(true);
   });
 
-  test("a conversation at exactly the message limit", async () => {
+  test("messages exactly at each limit", async () => {
     // An odd limit can't end with the visitor, so use the largest valid size.
     const size = MAX_MESSAGES % 2 === 0 ? MAX_MESSAGES - 1 : MAX_MESSAGES;
-    const result = await validateChatMessages({
-      messages: conversation(size),
-    });
-    expect(result.ok).toBe(true);
-  });
-
-  test("an assistant reply at exactly the reply limit", async () => {
-    const result = await validateChatMessages({
-      messages: [
+    for (const messages of [
+      conversation(size),
+      [message("user", "a".repeat(MAX_MESSAGE_CHARS))],
+      [
         message("user", "Hi"),
         message("assistant", "a".repeat(MAX_REPLY_CHARS)),
         message("user", "And?"),
       ],
-    });
-    expect(result.ok).toBe(true);
-  });
-
-  test("a message at exactly the character limit", async () => {
-    const result = await validateChatMessages({
-      messages: [message("user", "a".repeat(MAX_MESSAGE_CHARS))],
-    });
-    expect(result.ok).toBe(true);
+    ]) {
+      expect((await validateChatMessages({ messages })).ok).toBe(true);
+    }
   });
 });
 
 describe("rejects", () => {
-  test.each([
-    ["a non-object body", "hello"],
-    ["null", null],
-    ["a body without messages", { text: "hi" }],
-    ["messages that aren't an array", { messages: "hi" }],
-    ["an empty messages array", { messages: [] }],
-  ])("%s with INVALID_MESSAGES", async (_label, body) => {
-    const result = await validateChatMessages(body);
-    expect(result).toMatchObject({
-      ok: false,
-      error: { code: "INVALID_MESSAGES" },
-    });
-  });
-
-  test("malformed messages, explaining the problem", async () => {
-    const result = await validateChatMessages({
+  test("anything that isn't a list of messages, with INVALID_MESSAGES", async () => {
+    for (const body of [
+      "hello",
+      null,
+      { text: "hi" },
+      { messages: "hi" },
+      { messages: [] },
+      { messages: [{ role: "user" }] },
+    ]) {
+      expect(
+        await validateChatMessages(body),
+        `body: ${JSON.stringify(body)}`,
+      ).toMatchObject({ ok: false, error: { code: "INVALID_MESSAGES" } });
+    }
+    const malformed = await validateChatMessages({
       messages: [{ role: "user" }],
     });
-    expect(result).toMatchObject({
-      ok: false,
-      error: { code: "INVALID_MESSAGES" },
-    });
-    if (!result.ok) {
-      expect(result.error.message).toMatch(/not in the expected format/);
-    }
+    expect(!malformed.ok && malformed.error.message).toMatch(
+      /not in the expected format/,
+    );
   });
 
   test("too many messages, saying how many and the limit", async () => {

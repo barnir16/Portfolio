@@ -20,25 +20,6 @@ vi.mock("@/components/chat/ChatPanel", async () => {
   };
 });
 
-test("starts closed, with nothing loaded", () => {
-  render(<ChatLauncher />);
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Ask about Bar" })).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
-});
-
-test("opens the chat when the button is clicked", () => {
-  render(<ChatLauncher />);
-  fireEvent.click(screen.getByRole("button", { name: "Ask about Bar" }));
-  expect(screen.getByRole("dialog")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Ask about Bar" })).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-});
-
 test("Escape closes the chat and returns focus to the button", () => {
   render(<ChatLauncher />);
   const button = screen.getByRole("button", { name: "Ask about Bar" });

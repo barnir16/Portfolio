@@ -63,24 +63,16 @@ afterEach(() => {
 });
 
 describe("successful requests", () => {
-  test("streams the model's answer back", async () => {
+  test("streams the answer, sending the instructions, question and token cap", async () => {
+    const model = fakeModel(["Bar built ", "PawfectPal."]);
     const response = await handleChatRequest(chatRequest(question), {
-      model: fakeModel(["Bar built ", "PawfectPal."]),
+      model,
       instructions,
     });
     expect(response.status).toBe(200);
     const text = await response.text();
     expect(text).toContain("Bar built ");
     expect(text).toContain("PawfectPal.");
-  });
-
-  test("sends the model the instructions, the question and the reply limit", async () => {
-    const model = fakeModel(["OK"]);
-    const response = await handleChatRequest(chatRequest(question), {
-      model,
-      instructions,
-    });
-    await response.text(); // let the stream run to the end
 
     const call = model.doStreamCalls[0];
     expect(call.maxOutputTokens).toBe(MAX_OUTPUT_TOKENS);

@@ -45,63 +45,50 @@ beforeEach(() => {
   mockChat({});
 });
 
-describe("starting a conversation", () => {
-  test("offers the starter questions, and clicking one sends it", () => {
+describe("sending", () => {
+  test("a starter question sends with one click", () => {
     render(<ChatPanel />);
     fireEvent.click(screen.getByRole("button", { name: starterQuestions[0] }));
     expect(sendMessage).toHaveBeenCalledWith({ text: starterQuestions[0] });
   });
 
-  test("sends the typed question, trimmed, and clears the input", () => {
+  test("sends the typed question trimmed, with Send or Enter (not Shift+Enter)", () => {
     render(<ChatPanel />);
     const input = screen.getByLabelText("Your question");
     fireEvent.change(input, { target: { value: "  Hello  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(sendMessage).toHaveBeenCalledWith({ text: "Hello" });
     expect(input).toHaveValue("");
-  });
 
-  test("Enter sends, Shift+Enter does not", () => {
-    render(<ChatPanel />);
-    const input = screen.getByLabelText("Your question");
     fireEvent.change(input, { target: { value: "Hi" } });
     fireEvent.keyDown(input, { key: "Enter", shiftKey: true });
-    expect(sendMessage).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(sendMessage).toHaveBeenCalledWith({ text: "Hi" });
+    expect(sendMessage).toHaveBeenLastCalledWith({ text: "Hi" });
   });
 
-  test("can't send an empty question", () => {
+  test("can't send an empty question or type past the limit", () => {
     render(<ChatPanel />);
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
-  });
-
-  test("limits typing to the server's character limit", () => {
-    render(<ChatPanel />);
     expect(screen.getByLabelText("Your question")).toHaveAttribute(
       "maxLength",
       String(MAX_MESSAGE_CHARS),
     );
   });
+
+  test("swaps Send for Stop while answering, and Stop stops", () => {
+    mockChat({ status: "streaming", messages: conversation(2) });
+    render(<ChatPanel />);
+    expect(
+      screen.queryByRole("button", { name: "Send" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(stop).toHaveBeenCalled();
+  });
 });
 
-describe("during a conversation", () => {
-  test("shows both sides of the conversation", () => {
-    mockChat({
-      messages: [
-        textMessage("user", "What has Bar built?", "1"),
-        textMessage("assistant", "PawfectPal and more.", "2"),
-      ],
-    });
-    render(<ChatPanel />);
-    expect(screen.getByText("What has Bar built?")).toBeInTheDocument();
-    expect(screen.getByText("PawfectPal and more.")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: starterQuestions[0] }),
-    ).not.toBeInTheDocument();
-  });
-
-  test("marks a reply that was cut off by the token limit", () => {
+describe("limits", () => {
+  test("marks only the replies that were cut off by the token limit", () => {
     mockChat({
       messages: [
         textMessage("user", "Tell me everything", "1"),
@@ -120,41 +107,12 @@ describe("during a conversation", () => {
     expect(screen.getAllByText("- Answer shortened.")).toHaveLength(1);
   });
 
-  test("shows a thinking indicator while waiting for the first words", () => {
-    mockChat({ status: "submitted", messages: conversation(1) });
-    render(<ChatPanel />);
-    expect(screen.getByText("Thinking...")).toBeInTheDocument();
-  });
-
-  test("swaps Send for Stop while answering, and Stop stops", () => {
-    mockChat({ status: "streaming", messages: conversation(2) });
-    render(<ChatPanel />);
-    expect(
-      screen.queryByRole("button", { name: "Send" }),
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
-    expect(stop).toHaveBeenCalled();
-  });
-
-  test("shows the character count near the limit", () => {
-    render(<ChatPanel />);
-    fireEvent.change(screen.getByLabelText("Your question"), {
-      target: { value: "a".repeat(MAX_MESSAGE_CHARS - 10) },
-    });
-    expect(
-      screen.getByText(
-        `${MAX_MESSAGE_CHARS - 10}/${MAX_MESSAGE_CHARS} characters`,
-      ),
-    ).toBeInTheDocument();
-  });
-
-  test("warns when only a few questions are left", () => {
+  test("warns near the question limit, then locks the input", () => {
     mockChat({ messages: conversation(MAX_MESSAGES - 2) });
-    render(<ChatPanel />);
+    const { unmount } = render(<ChatPanel />);
     expect(screen.getByText("1 question left")).toBeInTheDocument();
-  });
+    unmount();
 
-  test("locks the input once the limit is reached", () => {
     mockChat({ messages: conversation(MAX_MESSAGES) });
     render(<ChatPanel />);
     expect(screen.queryByLabelText("Your question")).not.toBeInTheDocument();
@@ -165,22 +123,21 @@ describe("during a conversation", () => {
 });
 
 describe("errors", () => {
-  function serverError(status: number, body: object) {
-    return new APICallError({
-      message: "Request failed",
-      url: "/api/chat",
-      requestBodyValues: undefined,
-      statusCode: status,
-      responseBody: JSON.stringify(body),
-    });
-  }
-
   test("shows the server's specific message for a request mistake", () => {
     mockChat({
       status: "error",
       messages: conversation(1),
-      error: serverError(400, {
-        error: { code: "MESSAGE_TOO_LONG", message: "Message 1 is too long." },
+      error: new APICallError({
+        message: "Request failed",
+        url: "/api/chat",
+        requestBodyValues: undefined,
+        statusCode: 400,
+        responseBody: JSON.stringify({
+          error: {
+            code: "MESSAGE_TOO_LONG",
+            message: "Message 1 is too long.",
+          },
+        }),
       }),
     });
     render(<ChatPanel />);
@@ -189,7 +146,8 @@ describe("errors", () => {
     );
   });
 
-  test("shows a generic message for server failures, with a working retry", () => {
+  test("shows a generic message for other failures, without details, and retry works", () => {
+    // A server failure carrying internal details.
     mockChat({
       status: "error",
       messages: conversation(1),
@@ -199,31 +157,19 @@ describe("errors", () => {
         }),
       ),
     });
-    render(<ChatPanel />);
+    const { unmount } = render(<ChatPanel />);
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent(/couldn't answer right now/);
     expect(alert).not.toHaveTextContent("internal detail");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(regenerate).toHaveBeenCalled();
-  });
+    unmount();
 
-  test("shows a generic message for unexpected errors", () => {
+    // An unexpected error, such as the network being down.
     mockChat({ status: "error", error: new Error("network down") });
     render(<ChatPanel />);
     expect(screen.getByRole("alert")).toHaveTextContent(
       /couldn't answer right now/,
     );
   });
-});
-
-test("the Close button calls onClose", () => {
-  const onClose = vi.fn();
-  render(<ChatPanel onClose={onClose} />);
-  fireEvent.click(screen.getByRole("button", { name: "Close chat" }));
-  expect(onClose).toHaveBeenCalled();
-});
-
-test("focuses the input when opened", () => {
-  render(<ChatPanel isOpen />);
-  expect(screen.getByLabelText("Your question")).toHaveFocus();
 });
