@@ -80,7 +80,10 @@ export function buildSystemPrompt(knowledge: ChatKnowledge): string {
       contactMessage,
       `Email: ${profile.email}`,
       ...profile.links.map((link) => `${link.label}: ${link.href}`),
-    ].join("\n"),
+      profile.cvUrl ? `CV (PDF): ${profile.cvUrl}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
   ];
 
   if (additionalInfo.length > 0) {
