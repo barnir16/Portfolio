@@ -40,7 +40,7 @@ export const profile: Profile = {
   title: "Computer Science student",
   photo: { src: "/profile/photo.png", alt: "Portrait of Bar Muller Nir" },
   bio: [
-    "I'm a Computer Science student at Holon Institute of Technology (B.Sc., expected graduation September 2027).",
+    "I'm a Computer Science student at Holon Institute of Technology (B.Sc., expected graduation October 2027).",
     "I bring seven years of embedded security operations at Meta (via Team3), growing from Security Officer and service representative to SOC Supervisor, leading shift teams responsible for multiple sites. Along the way I trained new staff and used data analysis that helped reduce alarm incidents by over 30% across tested sites.",
     "Today I build software and keep learning new tools and technologies every day. My most recent project is PawfectPal, a live pet-care platform built with FastAPI, React, PostgreSQL and Gemini AI.",
   ],
