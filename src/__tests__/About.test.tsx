@@ -68,3 +68,18 @@ test("shows the CV button when a CV is set", () => {
     "/cv/test.pdf",
   );
 });
+
+test("shows the photo only when one is set", () => {
+  const { unmount } = render(<About profile={sample} />);
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  unmount();
+
+  render(
+    <About
+      profile={{ ...sample, photo: { src: "/test.png", alt: "Test portrait" } }}
+    />,
+  );
+  expect(
+    screen.getByRole("img", { name: "Test portrait" }),
+  ).toBeInTheDocument();
+});
