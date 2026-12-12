@@ -28,9 +28,8 @@ export type Profile = {
   email: string;
   links: ProfileLink[];
   /**
-   * Path to the public CV inside /public, e.g. "/cv/Bar_Muller_Nir_CV.pdf".
-   * Leave undefined until a public version (no phone or address) exists -
-   * the "Download CV" button is hidden while this is missing.
+   * Public CV inside /public (no phone or address). Keep the same file name
+   * when updating, since people may share the link. Remove to hide the button.
    */
   cvUrl?: string;
 };
@@ -54,5 +53,5 @@ export const profile: Profile = {
       href: "https://www.linkedin.com/in/bar-muller-nir-a491bb215/",
     },
   ],
-  // cvUrl: added once the public CV (without phone and address) is in /public/cv/
+  cvUrl: "/cv/Bar_Muller_Nir_CV.pdf",
 };

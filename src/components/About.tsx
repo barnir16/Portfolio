@@ -58,7 +58,6 @@ export function About({ profile }: AboutProps) {
       )}
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
-        {/* Hidden until a public CV exists (see cvUrl in profile.ts). */}
         {cvUrl && (
           <a href={cvUrl} download className={primaryButton}>
             Download CV

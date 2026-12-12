@@ -13,6 +13,7 @@ const knowledge: ChatKnowledge = {
     funFact: "Fun fact.",
     email: "test@example.com",
     links: [{ label: "GitHub", href: "https://github.com/test" }],
+    cvUrl: "/cv/test.pdf",
   },
   projects: [
     {
@@ -54,6 +55,7 @@ test("includes every kind of site content", () => {
     "Frontend: React, Next.js",
     "Reach out any time.",
     "test@example.com",
+    "/cv/test.pdf",
     "[Projects](#projects)",
   ]) {
     expect(prompt).toContain(expected);
