@@ -12,7 +12,7 @@ export type JourneyEntry = {
   organization: string;
   /**
    * Shown exactly as written, e.g. "May 2022 - Jun 2025".
-   * Plain text on purpose: "Expected graduation September 2027" is not
+   * Plain text on purpose: "Expected graduation October 2027" is not
    * a start/end date pair, and text needs no date-formatting code.
    */
   period: string;
@@ -25,7 +25,7 @@ export const journey: JourneyEntry[] = [
   {
     title: "B.Sc. in Computer Science",
     organization: "Holon Institute of Technology",
-    period: "Expected graduation September 2027",
+    period: "Expected graduation October 2027",
   },
   {
     title: "SOC Supervisor",
