@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { primaryButton, secondaryButton } from "@/components/buttonStyles";
 import type { Profile } from "@/content/profile";
 
@@ -13,7 +14,7 @@ type AboutProps = {
  * component reusable and easy to test with sample data.
  */
 export function About({ profile }: AboutProps) {
-  const { name, title, bio, funFact, email, links, cvUrl } = profile;
+  const { name, title, photo, bio, funFact, email, links, cvUrl } = profile;
 
   return (
     <section
@@ -21,13 +22,27 @@ export function About({ profile }: AboutProps) {
       aria-labelledby="about-heading"
       className="mx-auto w-full max-w-3xl px-6 py-20 sm:py-28"
     >
-      <h1
-        id="about-heading"
-        className="text-4xl font-bold tracking-tight sm:text-5xl"
-      >
-        {name}
-      </h1>
-      <p className="mt-3 text-lg font-medium text-accent">{title}</p>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        {photo && (
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={256}
+            height={256}
+            preload
+            className="size-28 shrink-0 rounded-full object-cover ring-2 ring-accent ring-offset-4 ring-offset-background sm:size-32"
+          />
+        )}
+        <div>
+          <h1
+            id="about-heading"
+            className="text-4xl font-bold tracking-tight sm:text-5xl"
+          >
+            {name}
+          </h1>
+          <p className="mt-3 text-lg font-medium text-accent">{title}</p>
+        </div>
+      </div>
 
       <div className="mt-8 space-y-4 text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
         {bio.map((paragraph) => (
