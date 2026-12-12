@@ -97,11 +97,26 @@ export async function handleChatRequest(
     // Replaces the SDK's default logging, which prints the whole error -
     // including the visitor's messages. The summary is logged once, below.
     onError: () => {},
+    // A reply cut off by the token limit is logged (without its content),
+    // so it shows up in the Vercel logs if it ever happens.
+    onEnd: ({ finishReason }) => {
+      if (finishReason === "length") {
+        console.warn(
+          `[chat] REPLY_TRUNCATED: the reply hit the ${MAX_OUTPUT_TOKENS}-token limit.`,
+        );
+      }
+    },
   });
 
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
+      // Tells the browser how each reply ended, so the chat can mark a
+      // reply that was cut off.
+      messageMetadata: ({ part }) =>
+        part.type === "finish"
+          ? { finishReason: part.finishReason }
+          : undefined,
       // A failure mid-stream can't change the HTTP status anymore, so it's
       // reported inside the stream. Details go to the logs only.
       onError: (error) => {

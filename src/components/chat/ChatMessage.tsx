@@ -3,6 +3,8 @@ import ReactMarkdown, { type Components } from "react-markdown";
 type ChatMessageProps = {
   role: "user" | "assistant" | "system";
   text: string;
+  /** True when the reply was cut off by the token limit. */
+  shortened?: boolean;
 };
 
 /**
@@ -47,7 +49,7 @@ const markdownComponents: Components = {
  * Safety: raw HTML in the Markdown is never rendered (react-markdown's
  * default), and images are dropped, so a reply can't load outside content.
  */
-export function ChatMessage({ role, text }: ChatMessageProps) {
+export function ChatMessage({ role, text, shortened }: ChatMessageProps) {
   const isUser = role === "user";
 
   return (
@@ -79,6 +81,12 @@ export function ChatMessage({ role, text }: ChatMessageProps) {
             </ReactMarkdown>
           )}
         </div>
+        {/* Clearly separate from the reply itself: smaller, grey, own line. */}
+        {shortened && (
+          <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+            - Answer shortened.
+          </p>
+        )}
       </div>
     </div>
   );
