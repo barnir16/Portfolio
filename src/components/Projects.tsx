@@ -8,14 +8,8 @@ type ProjectsProps = {
 
 /**
  * Projects section: one card per project, in the order given.
- * Renders nothing when the list is empty, so the page never shows
- * a "Projects" heading with nothing under it.
  */
 export function Projects({ projects }: ProjectsProps) {
-  if (projects.length === 0) {
-    return null;
-  }
-
   return (
     <Section
       id="projects"

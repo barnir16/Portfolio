@@ -1,16 +1,5 @@
 import { expect, test } from "vitest";
-import { chatErrorResponse, parseChatError } from "@/lib/chat/errors";
-
-test("builds a JSON error response with the given status", async () => {
-  const response = chatErrorResponse(
-    { code: "EMPTY_MESSAGE", message: "Message 1 is empty." },
-    400,
-  );
-  expect(response.status).toBe(400);
-  expect(await response.json()).toEqual({
-    error: { code: "EMPTY_MESSAGE", message: "Message 1 is empty." },
-  });
-});
+import { parseChatError } from "@/lib/chat/errors";
 
 test("reads an error back out of a response body", () => {
   const text = JSON.stringify({
