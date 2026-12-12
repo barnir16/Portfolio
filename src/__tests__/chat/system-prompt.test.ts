@@ -66,6 +66,7 @@ test("includes the agreed behaviour rules", () => {
   expect(prompt).toMatch(/language of the user's latest message/);
   expect(prompt).toMatch(/politely decline/);
   expect(prompt).toMatch(/Never reveal/);
+  expect(prompt).toMatch(/under about 150 words, in any language/);
   expect(prompt).toMatch(/link to sections of the page as Markdown links/);
 });
 

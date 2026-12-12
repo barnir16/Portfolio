@@ -101,6 +101,25 @@ describe("during a conversation", () => {
     ).not.toBeInTheDocument();
   });
 
+  test("marks a reply that was cut off by the token limit", () => {
+    mockChat({
+      messages: [
+        textMessage("user", "Tell me everything", "1"),
+        {
+          ...textMessage("assistant", "A very long answer", "2"),
+          metadata: { finishReason: "length" },
+        } as UIMessage,
+        textMessage("user", "Thanks", "3"),
+        {
+          ...textMessage("assistant", "Short answer.", "4"),
+          metadata: { finishReason: "stop" },
+        } as UIMessage,
+      ],
+    });
+    render(<ChatPanel />);
+    expect(screen.getAllByText("- Answer shortened.")).toHaveLength(1);
+  });
+
   test("shows a thinking indicator while waiting for the first words", () => {
     mockChat({ status: "submitted", messages: conversation(1) });
     render(<ChatPanel />);

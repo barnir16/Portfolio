@@ -7,8 +7,8 @@ import { MAX_OUTPUT_TOKENS } from "@/lib/chat/limits";
 
 const instructions = "You are a test assistant.";
 
-/** A fake model that streams back the given words. */
-function fakeModel(words: string[]) {
+/** A fake model that streams back the given words, ending the given way. */
+function fakeModel(words: string[], finish: "stop" | "length" = "stop") {
   return new MockLanguageModelV4({
     doStream: async () => ({
       stream: simulateReadableStream({
@@ -22,7 +22,7 @@ function fakeModel(words: string[]) {
           { type: "text-end", id: "t1" },
           {
             type: "finish",
-            finishReason: { unified: "stop", raw: undefined },
+            finishReason: { unified: finish, raw: undefined },
             usage: {
               inputTokens: {
                 total: 1,
@@ -89,6 +89,35 @@ describe("successful requests", () => {
       content: instructions,
     });
     expect(JSON.stringify(call.prompt)).toContain("What has Bar built?");
+  });
+});
+
+describe("replies cut off by the token limit", () => {
+  test("logs REPLY_TRUNCATED (no content) and tells the browser", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await handleChatRequest(chatRequest(question), {
+      model: fakeModel(["A very long answer"], "length"),
+      instructions,
+    });
+    const text = await response.text();
+    expect(text).toContain('"messageMetadata":{"finishReason":"length"}');
+    expect(warn).toHaveBeenCalledWith(
+      `[chat] REPLY_TRUNCATED: the reply hit the ${MAX_OUTPUT_TOKENS}-token limit.`,
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(
+      "What has Bar built?",
+    );
+  });
+
+  test("a complete reply logs nothing and is marked as finished", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = await handleChatRequest(chatRequest(question), {
+      model: fakeModel(["Short answer."]),
+      instructions,
+    });
+    const text = await response.text();
+    expect(text).toContain('"messageMetadata":{"finishReason":"stop"}');
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 
