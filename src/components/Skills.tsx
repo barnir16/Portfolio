@@ -9,13 +9,8 @@ type SkillsProps = {
 /**
  * Skills section: each group is a small heading with its skills as tags,
  * laid out in two columns on wider screens.
- * Renders nothing when there are no groups.
  */
 export function Skills({ groups }: SkillsProps) {
-  if (groups.length === 0) {
-    return null;
-  }
-
   return (
     <Section id="skills" title="Skills">
       <div className="grid gap-8 sm:grid-cols-2">

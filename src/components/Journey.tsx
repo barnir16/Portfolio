@@ -38,13 +38,9 @@ type JourneyProps = {
  * An ordered list (<ol>) because the order carries meaning - screen readers
  * announce it as a numbered sequence. The left border draws the timeline
  * line, and each entry gets a small dot on it (decorative, so hidden from
- * screen readers). Renders nothing when there are no entries.
+ * screen readers).
  */
 export function Journey({ entries }: JourneyProps) {
-  if (entries.length === 0) {
-    return null;
-  }
-
   return (
     <Section
       id="journey"
