@@ -84,9 +84,11 @@ Spec: [spec.md](spec.md)
 
 - [x] /sdlc:spec: approved 2026-12-23 after 6 questions
 - [x] /sdlc:plan: 7 tasks, 2 checkpoints, one PR per task
-- [ ] /sdlc:build
+- [x] /sdlc:build: task 1 of 7 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
+
+- 2026-12-23 20:45 · task 1 (docs, no test) · `npx prettier --check .claude/skills/mcp/SKILL.md` → All matched files use Prettier code style

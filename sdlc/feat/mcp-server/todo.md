@@ -1,6 +1,6 @@
 # Todo: Portfolio MCP server
 
-- [ ] Task 1: Add the mcp skill
+- [x] Task 1: Add the mcp skill
 - [ ] Task 2: MCP route with list_projects
 - [ ] Checkpoint A: class exercise works locally (Inspector + Claude Code), review with Bar
 - [ ] Task 3: get_project
